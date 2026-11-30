@@ -1,0 +1,6 @@
+{
+  "name": "CivicFlow Business Proposal Portfolio",
+  "description": "Academic business proposal for CivicFlow, a unified digital queue and service scheduling platform, prepared for ENG215 – Professional English Communication.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
