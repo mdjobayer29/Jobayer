@@ -27,6 +27,7 @@ import {
 import {
   AnimatedCounter,
   CampusPhotoFrame,
+  CircularProgressRing,
   LUXURY_EASE,
   SectionHeading,
   StaggerGrid,
@@ -635,7 +636,7 @@ export function TeacherCourseFeedbackSection() {
                       Courses Summarized
                     </p>
                     <p className="mt-1.5 font-display text-2xl font-bold text-[#102A43] tabular-nums">
-                      {courseSummaries.length}
+                      <AnimatedCounter target={courseSummaries.length} />
                     </p>
                   </div>
                   <div className="rounded-2xl border border-[#102A43]/10 bg-[#EFF6FF]/65 p-5">
@@ -659,13 +660,26 @@ export function TeacherCourseFeedbackSection() {
                 {/* Teaching Quality Evaluation Animated Summary Chart + Common Suggestions */}
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
                   <div className="rounded-2xl border border-[#102A43]/10 bg-[#F8FAFC] p-6 lg:col-span-6">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-display text-base font-bold text-[#102A43]">
-                        Teaching Quality Evaluation Summary
-                      </h4>
-                      <span className="font-mono text-[11px] text-[#2563EB]">
-                        Aggregated Illustrative Index
-                      </span>
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <h4 className="font-display text-base font-bold text-[#102A43]">
+                          Teaching Quality Evaluation Summary
+                        </h4>
+                        <span className="font-mono text-[11px] text-[#2563EB]">
+                          Aggregated Illustrative Index
+                        </span>
+                      </div>
+                      <CircularProgressRing
+                        percentage={Math.round(
+                          TEACHING_EVALUATION_DISTRIBUTION.reduce(
+                            (sum, item) => sum + item.scorePct,
+                            0,
+                          ) / TEACHING_EVALUATION_DISTRIBUTION.length,
+                        )}
+                        label="Composite Score"
+                        size={74}
+                        strokeWidth={6}
+                      />
                     </div>
                     <div className="mt-5 space-y-3.5">
                       {TEACHING_EVALUATION_DISTRIBUTION.map((row, idx) => (
@@ -673,7 +687,12 @@ export function TeacherCourseFeedbackSection() {
                           <div className="flex items-center justify-between text-xs font-semibold text-[#102A43]">
                             <span>{row.criterion}</span>
                             <span className="font-mono text-[#2563EB] tabular-nums">
-                              {row.label} · {row.scorePct}%
+                              {row.label} ·{' '}
+                              <AnimatedCounter
+                                target={row.scorePct}
+                                suffix="%"
+                                durationMs={850}
+                              />
                             </span>
                           </div>
                           <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white">
@@ -681,7 +700,7 @@ export function TeacherCourseFeedbackSection() {
                               initial={{scaleX: 0}}
                               animate={{scaleX: 1}}
                               transition={{
-                                duration: 0.65,
+                                duration: 0.72,
                                 delay: idx * 0.06,
                                 ease: LUXURY_EASE,
                               }}
@@ -689,7 +708,7 @@ export function TeacherCourseFeedbackSection() {
                                 width: `${row.scorePct}%`,
                                 transformOrigin: 'left',
                               }}
-                              className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#22D3EE]"
+                              className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#22D3EE] shadow-[0_0_10px_rgba(34,211,238,0.45)]"
                             />
                           </div>
                         </div>

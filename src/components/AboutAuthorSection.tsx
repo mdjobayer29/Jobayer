@@ -3,6 +3,7 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
 } from 'motion/react';
@@ -32,6 +33,7 @@ const INTEREST_ICONS: Record<string, typeof Code2> = {
 };
 
 export function AboutAuthorSection() {
+  const shouldReduceMotion = useReducedMotion();
   const canTilt = useCanHoverTilt();
   const [imageError, setImageError] = useState(false);
   const showUploadedPhoto = Boolean(AUTHOR_PROFILE_IMAGE) && !imageError;
@@ -79,13 +81,33 @@ export function AboutAuthorSection() {
       aria-labelledby="about-author-heading"
       className="relative overflow-hidden border-t border-[#102A43]/10 bg-gradient-to-b from-white via-[#EFF6FF]/65 to-white py-24 lg:py-28"
     >
-      <div className="mx-auto max-w-[1280px] px-6">
+      {/* Restrained desktop-only floating background technology icons */}
+      {!shouldReduceMotion && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block"
+        >
+          <Code2
+            className="animate-float-slow absolute top-24 right-[8%] h-10 w-10 text-[#2563EB]/[0.07]"
+          />
+          <Cpu
+            className="animate-float-slow absolute bottom-28 right-[14%] h-9 w-9 text-[#22D3EE]/[0.14]"
+            style={{animationDelay: '1.8s'}}
+          />
+          <Globe
+            className="animate-float-slow absolute bottom-20 left-[6%] h-11 w-11 text-[#102A43]/[0.05]"
+            style={{animationDelay: '3.1s'}}
+          />
+        </div>
+      )}
+
+      <div className="relative mx-auto max-w-[1280px] px-6">
         {/* Section Header */}
         <motion.div
-          initial={{opacity: 0, y: 18}}
-          whileInView={{opacity: 1, y: 0}}
-          viewport={VIEWPORT_ONCE}
-          transition={{duration: 0.55, ease: LUXURY_EASE}}
+          initial={shouldReduceMotion ? false : {opacity: 0, y: 20, scale: 0.96}}
+          whileInView={{opacity: 1, y: 0, scale: 1}}
+          viewport={{once: true, amount: 0.15}}
+          transition={{duration: 0.6, ease: 'easeOut'}}
           className="mb-12 max-w-2xl"
         >
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wider text-[#2563EB]">
@@ -109,12 +131,14 @@ export function AboutAuthorSection() {
 
         {/* Desktop 40% Portrait Left / 60% Profile Info Right */}
         <div className="flex flex-col items-start gap-12 lg:flex-row lg:gap-14">
-          {/* Left Column (~40% width on desktop): Large 4:5 Portrait Photograph */}
+          {/* Left Column (~40% width on desktop): Large 4:5 Portrait Photograph — Right-to-Left Entrance */}
           <motion.div
-            initial={{opacity: 0, x: -24, scale: 0.96}}
+            initial={
+              shouldReduceMotion ? false : {opacity: 0, x: 96, scale: 0.9}
+            }
             whileInView={{opacity: 1, x: 0, scale: 1}}
-            viewport={VIEWPORT_ONCE}
-            transition={{duration: 0.65, ease: LUXURY_EASE}}
+            viewport={{once: true, amount: 0.15}}
+            transition={{duration: 1, ease: 'easeOut'}}
             className="w-full lg:w-[40%] lg:shrink-0"
           >
             <div
@@ -154,20 +178,18 @@ export function AboutAuthorSection() {
                     className="pointer-events-none absolute inset-0 z-20 rounded-[22px] transition-opacity duration-200"
                   />
                 )}
-                <div className="aspect-[4/5] w-full overflow-hidden rounded-[16px] bg-[#EFF6FF]">
+                <div className="group/photo aspect-[4/5] w-full overflow-hidden rounded-[16px] bg-[#EFF6FF]">
                   {showUploadedPhoto ? (
-                    <motion.img
-                      initial={{scale: 1.04, opacity: 0.85}}
-                      whileInView={{scale: 1, opacity: 1}}
-                      viewport={VIEWPORT_ONCE}
-                      transition={{duration: 0.7, ease: LUXURY_EASE}}
+                    <img
                       src={AUTHOR_PROFILE_IMAGE}
                       alt={`${AUTHOR_PROFILE.fullName} — ${AUTHOR_PROFILE.title}`}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
                       onError={() => setImageError(true)}
-                      className="h-full w-full object-cover object-top"
+                      className={`h-full w-full object-cover object-top transition-transform duration-500 ${
+                        shouldReduceMotion ? '' : 'group-hover/photo:scale-[1.025]'
+                      }`}
                     />
                   ) : (
                     <div
@@ -195,10 +217,10 @@ export function AboutAuthorSection() {
           <div className="w-full space-y-8 lg:w-[60%]">
             {/* Profile Information */}
             <motion.div
-              initial={{opacity: 0, y: 16}}
-              whileInView={{opacity: 1, y: 0}}
+              initial={shouldReduceMotion ? false : {opacity: 0, y: 24, scale: 0.94}}
+              whileInView={{opacity: 1, y: 0, scale: 1}}
               viewport={VIEWPORT_ONCE}
-              transition={{duration: 0.5, ease: LUXURY_EASE}}
+              transition={{duration: 0.6, ease: LUXURY_EASE}}
               className="border-b border-[#102A43]/10 pb-7"
             >
               <h3 className="font-display text-2xl font-bold tracking-tight text-[#102A43] sm:text-3xl">
@@ -209,41 +231,61 @@ export function AboutAuthorSection() {
               </p>
 
               <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-                <div>
+                <motion.div
+                  initial={shouldReduceMotion ? false : {opacity: 0, y: 16, scale: 0.95}}
+                  whileInView={{opacity: 1, y: 0, scale: 1}}
+                  viewport={VIEWPORT_ONCE}
+                  transition={{duration: 0.45, delay: 0.08, ease: LUXURY_EASE}}
+                >
                   <dt className="text-xs font-medium text-[#64748B]">
                     Academic Background
                   </dt>
                   <dd className="mt-1 text-sm font-semibold text-[#102A43]">
                     {AUTHOR_PROFILE.academicBackground}
                   </dd>
-                </div>
-                <div>
+                </motion.div>
+                <motion.div
+                  initial={shouldReduceMotion ? false : {opacity: 0, y: 16, scale: 0.95}}
+                  whileInView={{opacity: 1, y: 0, scale: 1}}
+                  viewport={VIEWPORT_ONCE}
+                  transition={{duration: 0.45, delay: 0.14, ease: LUXURY_EASE}}
+                >
                   <dt className="text-xs font-medium text-[#64748B]">Institution</dt>
                   <dd className="mt-1 text-sm font-semibold text-[#102A43]">
                     {AUTHOR_PROFILE.institution}
                   </dd>
-                </div>
-                <div>
+                </motion.div>
+                <motion.div
+                  initial={shouldReduceMotion ? false : {opacity: 0, y: 16, scale: 0.95}}
+                  whileInView={{opacity: 1, y: 0, scale: 1}}
+                  viewport={VIEWPORT_ONCE}
+                  transition={{duration: 0.45, delay: 0.2, ease: LUXURY_EASE}}
+                >
                   <dt className="text-xs font-medium text-[#64748B]">Student ID</dt>
                   <dd className="mt-1 font-mono text-sm font-semibold text-[#102A43] tabular-nums">
                     {AUTHOR_PROFILE.studentId}
                   </dd>
-                </div>
-                <div>
+                </motion.div>
+                <motion.div
+                  initial={shouldReduceMotion ? false : {opacity: 0, y: 16, scale: 0.95}}
+                  whileInView={{opacity: 1, y: 0, scale: 1}}
+                  viewport={VIEWPORT_ONCE}
+                  transition={{duration: 0.45, delay: 0.26, ease: LUXURY_EASE}}
+                >
                   <dt className="text-xs font-medium text-[#64748B]">Course</dt>
                   <dd className="mt-1 text-sm font-semibold text-[#102A43]">
                     {AUTHOR_PROFILE.course}
                   </dd>
-                </div>
+                </motion.div>
               </dl>
             </motion.div>
 
             {/* About Me */}
             <motion.div
-              initial={{opacity: 0, y: 16}}
-              whileInView={{opacity: 1, y: 0}}
+              initial={shouldReduceMotion ? false : {opacity: 0, y: 24, scale: 0.95}}
+              whileInView={{opacity: 1, y: 0, scale: 1}}
               viewport={VIEWPORT_ONCE}
-              transition={{duration: 0.5, delay: 0.08, ease: LUXURY_EASE}}
+              transition={{duration: 0.6, delay: 0.08, ease: LUXURY_EASE}}
             >
               <h4 className="font-display text-lg font-bold text-[#102A43]">
                 About Me
@@ -257,32 +299,53 @@ export function AboutAuthorSection() {
 
             {/* Professional Interests */}
             <div>
-              <h4 className="font-display text-lg font-bold text-[#102A43]">
+              <motion.h4
+                initial={shouldReduceMotion ? false : {opacity: 0, y: 16, scale: 0.96}}
+                whileInView={{opacity: 1, y: 0, scale: 1}}
+                viewport={VIEWPORT_ONCE}
+                transition={{duration: 0.5, ease: LUXURY_EASE}}
+                className="font-display text-lg font-bold text-[#102A43]"
+              >
                 Professional Interests
-              </h4>
+              </motion.h4>
               <StaggerGrid className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 {AUTHOR_PROFILE.interests.map((interest) => {
                   const IconComponent = INTEREST_ICONS[interest.id] ?? Code2;
                   return (
-                    <TiltCard
+                    <motion.div
                       key={interest.id}
-                      inStaggerGrid
-                      className="group rounded-xl border border-[#102A43]/10 bg-white p-4 transition-all duration-200 hover:border-[#2563EB]/40 hover:bg-gradient-to-br hover:from-white hover:to-[#EFF6FF] hover:shadow-[0_12px_30px_-14px_rgba(37,99,235,0.28)]"
+                      variants={
+                        shouldReduceMotion
+                          ? undefined
+                          : {
+                              hidden: {scale: 0.92},
+                              visible: {
+                                scale: 1,
+                                transition: {duration: 0.5, ease: LUXURY_EASE},
+                              },
+                            }
+                      }
+                      className="h-full"
                     >
-                      <div className="flex items-start gap-3.5">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#2563EB] transition-all duration-200 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#2563EB] group-hover:text-white">
-                          <IconComponent className="h-5 w-5" aria-hidden="true" />
+                      <TiltCard
+                        inStaggerGrid
+                        className="group h-full rounded-xl border border-[#102A43]/10 bg-white p-4 transition-all duration-200 hover:border-[#2563EB]/40 hover:bg-gradient-to-br hover:from-white hover:to-[#EFF6FF] hover:shadow-[0_12px_30px_-14px_rgba(37,99,235,0.28)]"
+                      >
+                        <div className="flex items-start gap-3.5">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#2563EB] transition-all duration-200 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#2563EB] group-hover:text-white">
+                            <IconComponent className="h-5 w-5" aria-hidden="true" />
+                          </div>
+                          <div>
+                            <p className="font-display text-sm font-bold text-[#102A43]">
+                              {interest.title}
+                            </p>
+                            <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
+                              {interest.caption}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="font-display text-sm font-bold text-[#102A43]">
-                            {interest.title}
-                          </p>
-                          <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
-                            {interest.caption}
-                          </p>
-                        </div>
-                      </div>
-                    </TiltCard>
+                      </TiltCard>
+                    </motion.div>
                   );
                 })}
               </StaggerGrid>
@@ -290,10 +353,10 @@ export function AboutAuthorSection() {
 
             {/* Future Career Goals */}
             <motion.div
-              initial={{opacity: 0, y: 18}}
-              whileInView={{opacity: 1, y: 0}}
+              initial={shouldReduceMotion ? false : {opacity: 0, y: 26, scale: 0.94}}
+              whileInView={{opacity: 1, y: 0, scale: 1}}
               viewport={VIEWPORT_ONCE}
-              transition={{duration: 0.55, delay: 0.1, ease: LUXURY_EASE}}
+              transition={{duration: 0.65, delay: 0.1, ease: LUXURY_EASE}}
               className="animate-gradient-slow rounded-2xl border border-[#2563EB]/20 bg-gradient-to-br from-[#EFF6FF] via-white to-[#22D3EE]/12 p-6 sm:p-7"
             >
               <div className="flex items-center gap-2.5">

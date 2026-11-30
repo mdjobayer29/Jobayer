@@ -38,6 +38,7 @@ import {
 import {
   AnimatedCounter,
   CampusPhotoFrame,
+  CircularProgressRing,
   LUXURY_EASE,
   SectionDivider,
   SectionHeading,
@@ -432,6 +433,23 @@ export function ProposalOperationsSections() {
                   Proportional allocation across the BDT 60,000 illustrative estimate
                 </p>
 
+                <div className="mt-5 grid grid-cols-3 gap-3">
+                  {BUDGET_ITEMS.slice(0, 3).map((item, idx) => {
+                    const sharePct = Math.round((item.cost / TOTAL_BUDGET) * 100);
+                    return (
+                      <CircularProgressRing
+                        key={item.category}
+                        percentage={sharePct}
+                        label={item.category}
+                        sublabel={item.formatted}
+                        size={74}
+                        strokeWidth={6}
+                        delay={idx * 0.1}
+                      />
+                    );
+                  })}
+                </div>
+
                 <div className="mt-6 space-y-4">
                   {BUDGET_ITEMS.map((item, idx) => {
                     const pct = Math.round((item.cost / TOTAL_BUDGET) * 100);
@@ -440,7 +458,13 @@ export function ProposalOperationsSections() {
                         <div className="flex items-center justify-between text-xs font-semibold text-[#102A43]">
                           <span>{item.category}</span>
                           <span className="font-mono text-[#2563EB] tabular-nums">
-                            {item.formatted} ({pct}%)
+                            {item.formatted} (
+                            <AnimatedCounter
+                              target={pct}
+                              suffix="%"
+                              durationMs={900}
+                            />
+                            )
                           </span>
                         </div>
                         <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#EFF6FF]">
@@ -457,7 +481,7 @@ export function ProposalOperationsSections() {
                               width: `${pct}%`,
                               transformOrigin: 'left',
                             }}
-                            className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#22D3EE]"
+                            className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#22D3EE] shadow-[0_0_12px_rgba(34,211,238,0.45)]"
                           />
                         </div>
                       </div>

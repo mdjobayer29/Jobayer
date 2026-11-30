@@ -279,7 +279,7 @@ export function TiltCard({
       }
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`relative overflow-hidden ${className}`}
+      className={`relative overflow-hidden transition-[border-color,box-shadow] duration-300 hover:border-[#2563EB]/35 hover:shadow-[0_18px_40px_-18px_rgba(37,99,235,0.22)] ${className}`}
     >
       {canTilt && (
         <motion.div
@@ -333,7 +333,7 @@ export function AnimatedCounter({
 }: AnimatedCounterProps) {
   const shouldReduceMotion = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, {once: true, amount: 0.4});
+  const isInView = useInView(ref, {once: true, amount: 0.15});
   const [displayValue, setDisplayValue] = useState(
     shouldReduceMotion ? target : 0,
   );
@@ -368,6 +368,138 @@ export function AnimatedCounter({
       {displayValue.toLocaleString()}
       {suffix}
     </span>
+  );
+}
+
+interface CircularProgressRingProps {
+  percentage: number;
+  label: string;
+  sublabel?: string;
+  size?: number;
+  strokeWidth?: number;
+  delay?: number;
+}
+
+/**
+ * Animated SVG circular progress indicator displaying configured percentages
+ * with smooth stroke-dashoffset easing and simultaneous center count-up.
+ */
+export function CircularProgressRing({
+  percentage,
+  label,
+  sublabel,
+  size = 82,
+  strokeWidth = 7,
+  delay = 0,
+}: CircularProgressRingProps) {
+  const shouldReduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, {once: true, amount: 0.2});
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const clampedPct = Math.max(0, Math.min(100, percentage));
+  const targetOffset = circumference - (clampedPct / 100) * circumference;
+
+  return (
+    <div
+      ref={ref}
+      className="flex flex-col items-center rounded-xl border border-[#102A43]/10 bg-[#F8FAFC] p-3.5 text-center"
+    >
+      <div className="relative flex items-center justify-center" style={{width: size, height: size}}>
+        <svg
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+          className="-rotate-90"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={`ringGrad-${label.replace(/\W+/g, '')}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#2563EB" />
+              <stop offset="100%" stopColor="#22D3EE" />
+            </linearGradient>
+          </defs>
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke="#E2E8F0"
+            strokeWidth={strokeWidth}
+          />
+          <motion.circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke={`url(#ringGrad-${label.replace(/\W+/g, '')})`}
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            initial={
+              shouldReduceMotion
+                ? {strokeDashoffset: targetOffset}
+                : {strokeDashoffset: circumference}
+            }
+            animate={
+              isInView || shouldReduceMotion
+                ? {strokeDashoffset: targetOffset}
+                : {strokeDashoffset: circumference}
+            }
+            transition={{duration: 1.0, delay, ease: LUXURY_EASE}}
+          />
+        </svg>
+        <span className="absolute font-mono text-sm font-bold text-[#102A43] tabular-nums">
+          <AnimatedCounter target={clampedPct} suffix="%" durationMs={950} />
+        </span>
+      </div>
+      <p className="mt-2.5 text-xs font-semibold text-[#102A43] leading-tight">
+        {label}
+      </p>
+      {sublabel && (
+        <p className="mt-0.5 font-mono text-[11px] text-[#64748B] tabular-nums">
+          {sublabel}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface ScrollRevealProps {
+  children: ReactNode;
+  variant?: 'fade-up' | 'slide-left' | 'slide-right' | 'scale';
+  delay?: number;
+  className?: string;
+}
+
+export function ScrollReveal({
+  children,
+  variant = 'fade-up',
+  delay = 0,
+  className = '',
+}: ScrollRevealProps) {
+  const shouldReduceMotion = useReducedMotion();
+
+  const initialVariant = shouldReduceMotion
+    ? false
+    : variant === 'slide-left'
+      ? {opacity: 0, x: -28}
+      : variant === 'slide-right'
+        ? {opacity: 0, x: 28}
+        : variant === 'scale'
+          ? {opacity: 0, scale: 0.95}
+          : {opacity: 0, y: 20};
+
+  return (
+    <motion.div
+      initial={initialVariant}
+      whileInView={{opacity: 1, x: 0, y: 0, scale: 1}}
+      viewport={VIEWPORT_ONCE}
+      transition={{duration: 0.6, delay, ease: LUXURY_EASE}}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 }
 
